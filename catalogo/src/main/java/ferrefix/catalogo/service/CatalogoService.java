@@ -2,7 +2,6 @@ package ferrefix.catalogo.service;
 
 import ferrefix.catalogo.model.Producto;
 import ferrefix.catalogo.repository.ProductoRepository;
-import ferrefix.catalogo.dto.CatalogoDtos;
 import static ferrefix.catalogo.dto.CatalogoDtos.*;
 import java.util.UUID;
 import org.springframework.stereotype.Service;

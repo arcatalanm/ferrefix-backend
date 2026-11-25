@@ -1,7 +1,6 @@
 package ferrefix.arriendos.controller;
 
 import ferrefix.arriendos.service.ArriendosService;
-import ferrefix.arriendos.dto.ArriendosDtos;
 import ferrefix.arriendos.dto.PerfilUsuario;
 
 import static ferrefix.arriendos.dto.ArriendosDtos.*;

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -34,14 +33,15 @@ public class SecurityConfig {
 
 
     @Bean
-    SecurityFilterChain security(HttpSecurity http, AuthClient authClient) throws Exception {
-        return http.cors(Customizer.withDefaults()).csrf(AbstractHttpConfigurer::disable)
+    SecurityFilterChain security(HttpSecurity http, AuthClient authClient,
+            @org.springframework.beans.factory.annotation.Qualifier("cors") CorsConfigurationSource corsSource) throws Exception {
+        return http.cors(cors -> cors.configurationSource(corsSource)).csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable).httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable).requestCache(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers("/api/v1/ordenes/carrito", "/api/v1/ordenes/carrito/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/ordenes/pedidos").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/ordenes/pedidos").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/ordenes/cotizaciones").permitAll()
                         .requestMatchers("/api/v1/ordenes/cotizaciones").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/v1/ordenes/pedidos").authenticated()

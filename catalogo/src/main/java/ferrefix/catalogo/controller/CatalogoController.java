@@ -1,6 +1,5 @@
 package ferrefix.catalogo.controller;
 
-import ferrefix.catalogo.dto.CatalogoDtos;
 import ferrefix.catalogo.service.CatalogoService;
 import ferrefix.catalogo.service.ImagenService;
 import static ferrefix.catalogo.dto.CatalogoDtos.*;

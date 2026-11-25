@@ -1,6 +1,5 @@
 package ferrefix.auth.dto;
 
-import ferrefix.auth.model.Rut;
 
 import ferrefix.auth.model.Usuario;
 import jakarta.validation.constraints.*;
@@ -17,7 +16,8 @@ public final class AuthDtos {
             @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(min = 8, max = 72) String password,
             @NotBlank @Size(max = 12) String rut,
-            @Size(max = 20) String telefono,
+            @NotBlank(message = "El teléfono es obligatorio.") @Size(max = 20)
+            @Pattern(regexp = "^[+0-9 ()-]{8,20}$", message = "Ingresa un teléfono válido.") String telefono,
             @Size(max = 250) String direccion,
             @Size(max = 120) String region,
             @Size(max = 120) String comuna) {}

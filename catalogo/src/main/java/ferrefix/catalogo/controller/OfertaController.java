@@ -17,15 +17,17 @@ public class OfertaController {
     public OfertaController(OfertaService ofertas) { this.ofertas = ofertas; }
 
 
-    @GetMapping public List<Oferta> listar() { return ofertas.listar(); }
+    @GetMapping public List<Oferta> listar(@RequestParam(defaultValue = "maderas") String publicidad) { return ofertas.listar(publicidad); }
 
     @PutMapping("/{indice}")
     @io.swagger.v3.oas.annotations.security.SecurityRequirement(name="bearerAuth")
-    public Oferta guardar(@PathVariable @Min(0) @Max(3) int indice, @Valid @RequestBody OfertaRequest datos) {
-        return ofertas.guardar(indice, datos);
+    public Oferta guardar(@PathVariable @Min(0) @Max(3) int indice,
+            @RequestParam(defaultValue = "maderas") String publicidad, @Valid @RequestBody OfertaRequest datos) {
+        return ofertas.guardar(indice, publicidad, datos);
     }
 
     @DeleteMapping("/{indice}") @ResponseStatus(HttpStatus.NO_CONTENT)
     @io.swagger.v3.oas.annotations.security.SecurityRequirement(name="bearerAuth")
-    public void eliminar(@PathVariable @Min(0) @Max(3) int indice) { ofertas.eliminar(indice); }
+    public void eliminar(@PathVariable @Min(0) @Max(3) int indice,
+            @RequestParam(defaultValue = "maderas") String publicidad) { ofertas.eliminar(indice, publicidad); }
 }

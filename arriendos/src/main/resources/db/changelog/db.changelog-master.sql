@@ -92,3 +92,14 @@ ALTER TABLE maquinas MODIFY descripcion_detalle LONGTEXT NOT NULL;
 DROP TABLE maquina_especificaciones;
 --rollback SELECT 1;
 
+--changeset ferrefix:004-imagenes-maquinas
+-- Fotografias convertidas a WebP en media/maquinarias; conserva las imagenes anteriores.
+UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-martillo-demoledor-bosch.webp' WHERE id = 'MAQ-BOSCH-01';
+UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-betonera-ingco.webp' WHERE id = 'MAQ-BET-02';
+UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-generador-krafter.webp' WHERE id = 'MAQ-GEN-03';
+UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-placa-compactadora-husqvarna.webp' WHERE id = 'MAQ-PLAC-04';
+--rollback UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-bosch.webp' WHERE id = 'MAQ-BOSCH-01';
+--rollback UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-ingco.webp' WHERE id = 'MAQ-BET-02';
+--rollback UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-krafter.webp' WHERE id = 'MAQ-GEN-03';
+--rollback UPDATE maquinas SET imagen = '/media/maquinarias/arriendo-husqvarna.webp' WHERE id = 'MAQ-PLAC-04';
+

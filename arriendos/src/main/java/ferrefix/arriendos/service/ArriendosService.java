@@ -4,7 +4,6 @@ import ferrefix.arriendos.model.Maquina;
 import ferrefix.arriendos.model.Arriendo;
 import ferrefix.arriendos.repository.MaquinaRepository;
 import ferrefix.arriendos.repository.ArriendoRepository;
-import ferrefix.arriendos.dto.ArriendosDtos;
 import ferrefix.arriendos.dto.PerfilUsuario;
 
 import static ferrefix.arriendos.dto.ArriendosDtos.*;
@@ -61,8 +60,8 @@ public class ArriendosService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El arriendo debe comenzar desde hoy y durar entre 1 y 90 días, incluyendo la fecha de término.");
         }
-        if (perfil.rut() == null || perfil.rut().isBlank() || perfil.apellidoPaterno() == null || perfil.apellidoPaterno().isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completa tu RUT y apellido paterno en Mi cuenta antes de arrendar.");
+        if (perfil == null || !perfil.datosClienteCompletos()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completa y guarda tus datos de cliente en Mi cuenta antes de arrendar.");
         }
         Maquina maquina = bloquear(datos.idMaquina());
         if (maquina.getEstado() != Maquina.Estado.DISPONIBLE || tieneArriendo(maquina)) {

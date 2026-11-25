@@ -1,7 +1,6 @@
 package ferrefix.auth.service;
 
 import ferrefix.auth.dto.AuthDtos.*;
-import ferrefix.auth.service.JwtService;
 import ferrefix.auth.model.Usuario;
 import ferrefix.auth.repository.UsuarioRepository;
 import ferrefix.auth.model.Rut;

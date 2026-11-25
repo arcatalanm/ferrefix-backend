@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -29,9 +30,19 @@ public class ComercioController {
 
     private final ComercioService comercio;
     private final PagoWebpayService pagos;
-    public ComercioController(ComercioService comercio, PagoWebpayService pagos) {
+    private final String cookieSameSite;
+    private final boolean cookieSecure;
+
+    public ComercioController(ComercioService comercio, PagoWebpayService pagos,
+            @Value("${CART_COOKIE_SAME_SITE:Lax}") String cookieSameSite,
+            @Value("${CART_COOKIE_SECURE:false}") boolean cookieSecure) {
+        if ("None".equalsIgnoreCase(cookieSameSite) && !cookieSecure) {
+            throw new IllegalArgumentException("CART_COOKIE_SAME_SITE=None requiere CART_COOKIE_SECURE=true");
+        }
         this.comercio = comercio;
         this.pagos = pagos;
+        this.cookieSameSite = cookieSameSite;
+        this.cookieSecure = cookieSecure;
     }
 
     private String invitado(HttpServletRequest req, HttpServletResponse res) {
@@ -39,8 +50,8 @@ public class ComercioController {
                 .filter(c -> c.getName().equals("ferrefix_carrito")).map(c -> c.getValue()).findFirst().orElse(null);
         if (id == null || !id.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
             id = UUID.randomUUID().toString();
-            res.addHeader("Set-Cookie", ResponseCookie.from("ferrefix_carrito", id).httpOnly(true).secure(req.isSecure())
-                    .sameSite("Lax").path("/api/v1/ordenes").maxAge(Duration.ofDays(30)).build().toString());
+            res.addHeader("Set-Cookie", ResponseCookie.from("ferrefix_carrito", id).httpOnly(true).secure(cookieSecure || req.isSecure())
+                    .sameSite(cookieSameSite).path("/api/v1/ordenes").maxAge(Duration.ofDays(30)).build().toString());
         }
         return "invitado:" + id;
     }

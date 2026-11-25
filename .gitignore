@@ -1,6 +1,6 @@
 .env
 .env.*
-.env.example
+!.env.example
 .cache/
 storage/
 **/target/
@@ -8,3 +8,18 @@ storage/
 docs
 # Respaldos de datos locales
 backups/
+
+# Artefactos y archivos locales
+*.class
+*.jar
+*.war
+*.tar
+*.tar.gz
+*.zip
+*.pem
+*.key
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini

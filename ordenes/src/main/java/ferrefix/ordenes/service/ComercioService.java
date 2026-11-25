@@ -76,6 +76,10 @@ public class ComercioService {
     }
 
     public Pedido crearPedido(String propietario, PerfilUsuario perfil, CrearPedido datos) {
+        if (perfil == null) throw error(HttpStatus.UNAUTHORIZED, "Inicia sesión antes de comprar.");
+        if (!perfil.datosClienteCompletos()) {
+            throw error(HttpStatus.BAD_REQUEST, "Completa y guarda tus datos de cliente en Mi cuenta antes de comprar.");
+        }
         carritos.bloquear(propietario);
         String id = datos.idSolicitud().toString();
         var previo = pedidos.propietario(id);

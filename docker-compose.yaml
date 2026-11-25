@@ -24,7 +24,7 @@ services:
       media-init:
         condition: service_completed_successfully
     volumes:
-      - catalogo-imagenes:/app/media:ro
+      - ./media:/app/media:ro
     restart: on-failure
 
   db-auth:
@@ -113,7 +113,7 @@ services:
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       - API_DOCS_ENABLED=${API_DOCS_ENABLED:-false}
     volumes:
-      - catalogo-imagenes:/app/media
+      - ./media:/app/media
     restart: on-failure
 
   db-ordenes:
@@ -204,9 +204,9 @@ services:
     container_name: ferrefix-media-init
     user: "0:0"
     volumes:
-      - ./media:/initial:ro
-      - catalogo-imagenes:/data
-    command: ["sh", "-c", "cp -rn /initial/. /data/ && chown -R 10001:10001 /data"]
+      - catalogo-imagenes:/previous:ro
+      - ./media:/data
+    command: ["sh", "-c", "cp -rn /previous/. /data/ && chown -R 10001:10001 /data"]
     restart: "no"
 
 volumes:

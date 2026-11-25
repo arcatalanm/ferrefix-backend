@@ -573,3 +573,77 @@ ALTER TABLE productos MODIFY descripcion_detalle LONGTEXT NOT NULL;
 ALTER TABLE productos DROP COLUMN descripcion_larga;
 DROP TABLE producto_especificaciones;
 --rollback SELECT 1;
+
+--changeset ferrefix:catalogo-009-publicidades-home
+CREATE TABLE publicidades (
+    id VARCHAR(36) NOT NULL PRIMARY KEY,
+    titulo VARCHAR(100) NOT NULL,
+    subtitulo VARCHAR(160) NOT NULL,
+    enlace VARCHAR(500) NOT NULL,
+    estilo VARCHAR(20) NOT NULL,
+    tamano_titulo INT NOT NULL,
+    tamano_subtitulo INT NOT NULL,
+    activo BOOLEAN NOT NULL,
+    orden INT NOT NULL,
+    CONSTRAINT ck_publicidad_estilo CHECK (estilo IN ('cartel', 'seguridad', 'maderas')),
+    CONSTRAINT ck_publicidad_titulo CHECK (tamano_titulo BETWEEN 28 AND 72),
+    CONSTRAINT ck_publicidad_subtitulo CHECK (tamano_subtitulo BETWEEN 14 AND 32),
+    CONSTRAINT ck_publicidad_orden CHECK (orden BETWEEN 0 AND 999)
+);
+INSERT INTO publicidades VALUES ('seguridad', 'Protección para la construcción: equípate seguro', '', '/catalogo?categoria=Seguridad', 'seguridad', 60, 24, true, 0);
+INSERT INTO publicidades VALUES ('maderas', 'Maderas estructurales para tu construcción', '', '/catalogo?categoria=Maderas', 'maderas', 60, 24, true, 1);
+ALTER TABLE ofertas
+    ADD COLUMN publicidad_id VARCHAR(36) NOT NULL DEFAULT 'maderas',
+    DROP PRIMARY KEY,
+    ADD PRIMARY KEY (publicidad_id, indice),
+    ADD CONSTRAINT fk_oferta_publicidad FOREIGN KEY (publicidad_id) REFERENCES publicidades(id);
+--rollback ALTER TABLE ofertas DROP FOREIGN KEY fk_oferta_publicidad;
+--rollback DELETE FROM ofertas WHERE publicidad_id <> 'maderas';
+--rollback ALTER TABLE ofertas DROP PRIMARY KEY, DROP COLUMN publicidad_id, ADD PRIMARY KEY (indice);
+--rollback DROP TABLE publicidades;
+
+--changeset ferrefix:catalogo-010-home-inicial
+CREATE TABLE home_inicial_estado (
+    id INT NOT NULL PRIMARY KEY,
+    inicializado BOOLEAN NOT NULL
+);
+INSERT INTO home_inicial_estado (id, inicializado) VALUES (1, false);
+--rollback DROP TABLE home_inicial_estado;
+
+--changeset ferrefix:catalogo-011-catalogo-inicial-30
+-- Conserva 17 productos originales (sin el pack de tornillos) y 13 adicionales variados.
+-- Solo desactiva IDs de la carga inicial: conserva registros, imagenes y productos propios.
+-- No modificar los changesets anteriores: tambien deben funcionar en bases ya migradas.
+UPDATE productos SET activo = false
+WHERE id_producto IN (
+    '5422223223', '6000000001', '6000000002', '6000000003', '6000000004',
+    '6000000005', '6000000006', '6000000007', '6000000008', '6000000009',
+    '6000000010', '6000000011', '6000000012', '6000000013', '6000000014',
+    '6000000015', '6000000016', '6000000017', '6000000018', '6000000019',
+    '6000000020', '6000000021', '6000000022', '6000000023', '6000000024',
+    '6000000025', '6000000026', '6000000027', '6000000028', '6000000029',
+    '6000000030', '6000000031', '6000000032', '6000000033', '6000000034',
+    '6000000035', '6000000036', '6000000037', '6000000038', '6000000039',
+    '6000000040', '6000000041', '6000000042', '6000000043', '6000000044',
+    '6000000046', '6000000047', '6000000053', '6000000054', '6000000056',
+    '6000000057', '6000000058', '6000000059', '6000000060', '6000000061',
+    '6000000062', '6000000063', '6000000064', '6000000065', '6000000066',
+    '6000000067', '6000000070', '6000000071', '6000000075', '6000000076',
+    '6000000078', '6000000079', '6000000080', '6000000081', '6000000082'
+);
+
+--changeset ferrefix:catalogo-012-imagenes-productos
+-- Fotografias convertidas a WebP en media/productos; actualiza tambien bases existentes.
+UPDATE productos SET imagen = '/media/productos/martillo-una-16-oz.webp' WHERE id_producto = '6000000045';
+UPDATE productos SET imagen = '/media/productos/alicate-universal-8-pulgadas.webp' WHERE id_producto = '6000000048';
+UPDATE productos SET imagen = '/media/productos/llave-ajustable-10-pulgadas.webp' WHERE id_producto = '6000000049';
+UPDATE productos SET imagen = '/media/productos/huincha-medir-5-m.webp' WHERE id_producto = '6000000050';
+UPDATE productos SET imagen = '/media/productos/nivel-burbuja-60-cm.webp' WHERE id_producto = '6000000051';
+UPDATE productos SET imagen = '/media/productos/serrucho-manual-20-pulgadas.webp' WHERE id_producto = '6000000052';
+UPDATE productos SET imagen = '/media/productos/cinta-aisladora-negra.webp' WHERE id_producto = '6000000055';
+UPDATE productos SET imagen = '/media/productos/cinta-teflon.webp' WHERE id_producto = '6000000068';
+UPDATE productos SET imagen = '/media/productos/adhesivo-pvc-250-ml.webp' WHERE id_producto = '6000000069';
+UPDATE productos SET imagen = '/media/productos/brocha-plana-2-pulgadas.webp' WHERE id_producto = '6000000072';
+UPDATE productos SET imagen = '/media/productos/rodillo-pintura-23-cm.webp' WHERE id_producto = '6000000073';
+UPDATE productos SET imagen = '/media/productos/bandeja-pintura-25-cm.webp' WHERE id_producto = '6000000074';
+UPDATE productos SET imagen = '/media/productos/yeso-polvo-5-kg.webp' WHERE id_producto = '6000000077';

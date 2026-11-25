@@ -23,14 +23,17 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/**",config);
         return source;
     }
-    @Bean SecurityFilterChain security(HttpSecurity http,AuthClient auth) throws Exception {
-        return http.cors(org.springframework.security.config.Customizer.withDefaults())
+    @Bean SecurityFilterChain security(HttpSecurity http,AuthClient auth,
+        @org.springframework.beans.factory.annotation.Qualifier("cors") org.springframework.web.cors.CorsConfigurationSource corsSource) throws Exception {
+        return http.cors(cors -> cors.configurationSource(corsSource))
             .csrf(AbstractHttpConfigurer::disable).formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable).logout(AbstractHttpConfigurer::disable)
             .requestCache(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers(HttpMethod.GET,"/api/v1/catalogo/productos","/api/v1/catalogo/productos/*","/api/v1/catalogo/ofertas").permitAll()
+                .requestMatchers(HttpMethod.GET,"/media/productos/*","/media/maquinarias/*").permitAll()
+                .requestMatchers(HttpMethod.HEAD,"/media/productos/*","/media/maquinarias/*").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/v1/catalogo/productos","/api/v1/catalogo/productos/*","/api/v1/catalogo/ofertas","/api/v1/catalogo/publicidades").permitAll()
                 .requestMatchers("/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html","/error").permitAll()
                 .requestMatchers("/api/v1/catalogo/**").hasRole("ADMIN").anyRequest().denyAll())
             .exceptionHandling(e -> e.authenticationEntryPoint((q,r,x)->error(r,401))
