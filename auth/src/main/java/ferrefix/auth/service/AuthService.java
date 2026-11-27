@@ -39,8 +39,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con este RUT.");
         var usuario = new Usuario(request.nombre().strip(), email, passwords.encode(request.password()));
         usuario.actualizarPerfil(request.nombre(), request.segNombre(), request.apellidoPaterno(),
-                request.apellidoMaterno(), rut, request.telefono(),
-                request.direccion(), request.region(), request.comuna());
+                request.apellidoMaterno(), rut, request.telefono());
 
         usuarios.saveAndFlush(usuario);
         return autenticar(usuario);
@@ -73,8 +72,7 @@ public class AuthService {
         if (usuarios.existsByRutAndIdNot(rut, id))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con este RUT.");
         usuario.actualizarPerfil(request.nombre(), request.segNombre(), request.apellidoPaterno(),
-                request.apellidoMaterno(), rut, request.telefono(),
-                request.direccion(), request.region(), request.comuna());
+                request.apellidoMaterno(), rut, request.telefono());
         usuarios.flush();
         return UsuarioResponse.from(usuario);
     }

@@ -16,17 +16,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service @Transactional
 public class ComercioService {
-    // flujo de pago simulado con WebPay
     private static final String ESTADO_PENDIENTE_PAGO = "Pendiente de pago";
     private static final String METODO_TRANSFERENCIA = "Transferencia Bancaria";
     private final CarritoRepository carritos;
     private final PedidoRepository pedidos;
     private final CatalogoClient catalogo;
+    private final InventarioService inventario;
 
-    public ComercioService(CarritoRepository carritos, PedidoRepository pedidos, CatalogoClient catalogo) {
+    public ComercioService(CarritoRepository carritos, PedidoRepository pedidos, CatalogoClient catalogo, InventarioService inventario) {
         this.carritos = carritos;
         this.pedidos = pedidos;
         this.catalogo = catalogo;
+        this.inventario = inventario;
     }
 
     public List<ItemCarrito> cargarCarrito(String propietario, String invitado) {
@@ -77,9 +78,6 @@ public class ComercioService {
 
     public Pedido crearPedido(String propietario, PerfilUsuario perfil, CrearPedido datos) {
         if (perfil == null) throw error(HttpStatus.UNAUTHORIZED, "Inicia sesión antes de comprar.");
-        if (!perfil.datosClienteCompletos()) {
-            throw error(HttpStatus.BAD_REQUEST, "Completa y guarda tus datos de cliente en Mi cuenta antes de comprar.");
-        }
         carritos.bloquear(propietario);
         String id = datos.idSolicitud().toString();
         var previo = pedidos.propietario(id);
@@ -92,7 +90,7 @@ public class ComercioService {
             if (solicitados.put(item.idProducto(), item.cantidad()) != null) throw error(HttpStatus.BAD_REQUEST, "No repitas productos en el pedido.");
         }
         if (!carritos.cantidades(propietario).equals(solicitados)) throw error(HttpStatus.CONFLICT, "El carrito cambió. Actualízalo antes de confirmar.");
-        validarRut(datos.cliente().rut());
+        if (perfil.rut() != null && !perfil.rut().isBlank()) validarRut(perfil.rut());
         var items = new ArrayList<ItemPedido>();
         for (var item : datos.items()) {
             var p = catalogo.buscar(item.idProducto());
@@ -105,13 +103,16 @@ public class ComercioService {
                 ? BigDecimal.ZERO : BigDecimal.valueOf(3990);
         var c = datos.cliente();
         Instant fecha = Instant.now();
-        var cliente = new ClientePedido(c.nombre().strip(), c.rut().replace(".", "").toUpperCase(), c.email().strip(),
-                c.telefono().strip(), c.direccion().strip(), c.region(), c.comuna());
-        var pedido = new Pedido(id, perfil == null ? null : perfil.idUsuario(), fecha, cliente, items,
+        var cliente = new ClientePedido(perfil.nombreCompleto(), limpiar(perfil.rut()).replace(".", "").toUpperCase(),
+                limpiar(perfil.email()), limpiar(perfil.telefono()), c.direccion().strip(), c.region().strip(), c.comuna().strip());
+        var pedido = new Pedido(id, perfil.idUsuario(), fecha, cliente, items,
                 subtotal, despacho, subtotal.add(despacho), ESTADO_PENDIENTE_PAGO, datos.metodoPago(), datos.metodoEntrega(), datos.indicaciones());
         pedidos.guardar(propietario, pedido);
         // Con Webpay el carrito se vacía recién cuando el pago es autorizado (PagoWebpayService).
-        if (METODO_TRANSFERENCIA.equals(datos.metodoPago())) carritos.vaciar(propietario);
+        if (METODO_TRANSFERENCIA.equals(datos.metodoPago())) {
+            inventario.programar(pedido);
+            carritos.vaciar(propietario);
+        }
         return pedidos.buscar(id);
     }
 
@@ -130,6 +131,8 @@ public class ComercioService {
         String dv=resto==11?"0":resto==10?"K":String.valueOf(resto);
         if (!rut.endsWith("-"+dv)) throw error(HttpStatus.BAD_REQUEST, "El RUT no es válido.");
     }
+
+    private String limpiar(String valor) { return valor == null ? "" : valor.strip(); }
 
     @Transactional(readOnly = true)
     public Pedido obtenerPedido(String id, String propietario, PerfilUsuario perfil) {

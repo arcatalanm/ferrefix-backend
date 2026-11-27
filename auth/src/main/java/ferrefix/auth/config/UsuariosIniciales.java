@@ -36,9 +36,20 @@ public class UsuariosIniciales implements ApplicationRunner {
             String password = env.getRequiredProperty("app.seed." + clave + "-password");
             if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+") || email.length() > 254 || !emails.add(email))
                 throw new IllegalStateException("Configura tres correos iniciales válidos y distintos.");
-            if (usuarios.existsByEmail(email)) continue;
+            var existente = usuarios.findByEmail(email);
+            boolean sincronizarAdmin = clave.equals("admin") && env.getProperty("app.seed.sync-admin", Boolean.class, false);
+            if (existente.isPresent() && !sincronizarAdmin) continue;
             if (password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72)
                 throw new IllegalStateException("Configura SEED_" + clave.toUpperCase(Locale.ROOT) + "_PASSWORD con entre 12 y 72 bytes.");
+            if (existente.isPresent()) {
+                var usuario = existente.get();
+                if (usuario.getRol() != Rol.ADMIN) throw new IllegalStateException("El correo configurado pertenece a un cliente; no se cambiara su rol.");
+                if (!passwords.matches(password, usuario.getPasswordHash())) {
+                    usuario.cambiarPasswordAdministrador(passwords.encode(password));
+                    usuarios.saveAndFlush(usuario);
+                }
+                continue;
+            }
             Rol rol = clave.equals("admin") ? Rol.ADMIN : Rol.CLIENTE;
             String nombre = clave.equals("admin") ? "Administrador Ferrefix" : "Cliente " + clave.substring(7);
             usuarios.saveAndFlush(Usuario.inicial(nombre, email, passwords.encode(password), rol));

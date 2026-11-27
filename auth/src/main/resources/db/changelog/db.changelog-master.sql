@@ -20,3 +20,10 @@ CREATE TABLE usuarios (
 );
 --rollback DROP TABLE usuarios;
 
+--changeset ferrefix:002-entrega-por-pedido
+ALTER TABLE usuarios
+    DROP COLUMN direccion,
+    DROP COLUMN region,
+    DROP COLUMN comuna;
+--rollback ALTER TABLE usuarios ADD COLUMN direccion VARCHAR(250), ADD COLUMN region VARCHAR(120), ADD COLUMN comuna VARCHAR(120);
+

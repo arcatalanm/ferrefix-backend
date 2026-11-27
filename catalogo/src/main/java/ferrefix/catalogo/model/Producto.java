@@ -9,6 +9,7 @@ import java.time.Instant;
 @Entity @Table(name="productos") @Getter @Setter @NoArgsConstructor
 public class Producto {
     @Id @Column(length=36) private String idProducto;
+    @Version private long version;
     @Column(nullable=false, length=160) private String nombre;
     @Column(nullable=false, length=100) private String marca;
     @Column(nullable=false, length=80) private String categoria;

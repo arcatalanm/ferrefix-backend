@@ -31,6 +31,8 @@ public class SecurityConfig {
             .requestCache(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
+                // Credencial de servicio validada por InventarioController; el gateway no publica /internal.
+                .requestMatchers(HttpMethod.PUT,"/internal/inventario/pedidos/*").permitAll()
                 .requestMatchers(HttpMethod.GET,"/media/productos/*","/media/maquinarias/*").permitAll()
                 .requestMatchers(HttpMethod.HEAD,"/media/productos/*","/media/maquinarias/*").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/catalogo/productos","/api/v1/catalogo/productos/*","/api/v1/catalogo/ofertas","/api/v1/catalogo/publicidades").permitAll()

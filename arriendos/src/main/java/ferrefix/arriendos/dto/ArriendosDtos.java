@@ -24,7 +24,6 @@ public final class ArriendosDtos {
             @NotBlank @Size(max = 40) String idMaquina,
             @NotNull LocalDate fechaInicio,
             @NotNull LocalDate fechaTermino,
-            @NotBlank @Size(max = 20) @Pattern(regexp = "^[+0-9 ()-]{8,20}$") String telefono,
             @NotBlank @Size(max = 250) String direccion,
             @NotBlank @Size(max = 120) String region,
             @NotBlank @Size(max = 120) String comuna) {}

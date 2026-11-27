@@ -42,14 +42,16 @@ public class PagoWebpayService {
     private final PedidoRepository pedidos;
     private final CarritoRepository carritos;
     private final String returnUrl;
+    private final InventarioService inventario;
 
     public PagoWebpayService(WebpayClient webpay, PagoWebpayRepository pagos, PedidoRepository pedidos,
-            CarritoRepository carritos, @Value("${app.webpay.return-url}") String returnUrl) {
+            CarritoRepository carritos, @Value("${app.webpay.return-url}") String returnUrl, InventarioService inventario) {
         this.webpay = webpay;
         this.pagos = pagos;
         this.pedidos = pedidos;
         this.carritos = carritos;
         this.returnUrl = returnUrl;
+        this.inventario = inventario;
     }
 
     // ------------------------------------------------------------------ 1) Iniciar pago
@@ -143,6 +145,7 @@ public class PagoWebpayService {
 
         if (aprobado) {
             pedidos.cambiarEstado(pago.idPedido(), PEDIDO_PENDIENTE, PEDIDO_PAGADO);
+            inventario.programar(pedidos.buscar(pago.idPedido()));
             pedidos.propietario(pago.idPedido()).ifPresent(prop -> { carritos.bloquear(prop); carritos.vaciar(prop); });
             return new ResultadoRetorno(pago.idPedido(), "pagado");
         }

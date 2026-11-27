@@ -110,6 +110,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${CATALOGO_DB_PASSWORD:?Configura CATALOGO_DB_PASSWORD en .env}
       - MS_AUTH_URI=http://ms-auth:8081
       - MEDIA_DIRECTORY=/app/media
+      - INVENTARIO_TOKEN=${INVENTARIO_TOKEN:?Configura INVENTARIO_TOKEN compartido entre Catalogo y Ordenes}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       - API_DOCS_ENABLED=${API_DOCS_ENABLED:-false}
     volumes:
@@ -151,6 +152,7 @@ services:
       - SPRING_DATASOURCE_PASSWORD=${ORDENES_DB_PASSWORD:?Configura ORDENES_DB_PASSWORD en .env}
       - MS_CATALOGO_URI=http://ms-catalogo:8082
       - MS_AUTH_URI=http://ms-auth:8081
+      - INVENTARIO_TOKEN=${INVENTARIO_TOKEN:?Configura INVENTARIO_TOKEN compartido entre Catalogo y Ordenes}
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       - API_DOCS_ENABLED=${API_DOCS_ENABLED:-false}
       

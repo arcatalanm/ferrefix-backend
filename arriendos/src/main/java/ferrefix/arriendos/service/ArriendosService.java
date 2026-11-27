@@ -60,8 +60,8 @@ public class ArriendosService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "El arriendo debe comenzar desde hoy y durar entre 1 y 90 días, incluyendo la fecha de término.");
         }
-        if (perfil == null || !perfil.datosClienteCompletos()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completa y guarda tus datos de cliente en Mi cuenta antes de arrendar.");
+        if (perfil == null || perfil.idUsuario() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Inicia sesión para arrendar maquinaria.");
         }
         Maquina maquina = bloquear(datos.idMaquina());
         if (maquina.getEstado() != Maquina.Estado.DISPONIBLE || tieneArriendo(maquina)) {
@@ -72,9 +72,9 @@ public class ArriendosService {
         arriendo.setMaquina(maquina);
         arriendo.setIdUsuario(perfil.idUsuario());
         arriendo.setNombreUsuario(perfil.nombreCompleto());
-        arriendo.setRut(perfil.rut());
+        arriendo.setRut(perfil.rut() == null ? "" : perfil.rut());
         arriendo.setEmail(perfil.email());
-        arriendo.setTelefono(datos.telefono().strip());
+        arriendo.setTelefono(perfil.telefono() == null ? "" : perfil.telefono().strip());
         arriendo.setDireccion(datos.direccion().strip());
         arriendo.setRegion(datos.region().strip());
         arriendo.setComuna(datos.comuna().strip());

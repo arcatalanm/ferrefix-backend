@@ -165,8 +165,10 @@ INSERT INTO producto_especificaciones (producto_id,clave,valor) VALUES ('5422223
 INSERT INTO producto_especificaciones (producto_id,clave,valor) VALUES ('5422223231','Presentación','1 unidad');
 
 --changeset ferrefix:catalogo-003 logicalFilePath:db/changelog/003-descripciones-producto.sql
+--validCheckSum: 9:7cc7ad0ed80f1e261c5e528286bee906
+-- CHANGE conserva la definicion original y funciona tambien en MariaDB 10.4 de XAMPP.
 ALTER TABLE productos
-    RENAME COLUMN descripcion TO descripcion_larga,
+    CHANGE COLUMN descripcion descripcion_larga VARCHAR(4000) NOT NULL,
     ADD COLUMN descripcion_corta VARCHAR(300) NOT NULL DEFAULT '';
 
 --changeset ferrefix:catalogo-004 logicalFilePath:db/changelog/004-presentacion-producto.sql
@@ -647,3 +649,26 @@ UPDATE productos SET imagen = '/media/productos/brocha-plana-2-pulgadas.webp' WH
 UPDATE productos SET imagen = '/media/productos/rodillo-pintura-23-cm.webp' WHERE id_producto = '6000000073';
 UPDATE productos SET imagen = '/media/productos/bandeja-pintura-25-cm.webp' WHERE id_producto = '6000000074';
 UPDATE productos SET imagen = '/media/productos/yeso-polvo-5-kg.webp' WHERE id_producto = '6000000077';
+
+--changeset ferrefix:catalogo-013-inventario-pedidos
+CREATE TABLE inventario_pedidos (
+    id_pedido VARCHAR(36) NOT NULL PRIMARY KEY,
+    aplicado BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE TABLE inventario_pedido_items (
+    id_pedido VARCHAR(36) NOT NULL,
+    id_producto VARCHAR(36) NOT NULL,
+    cantidad INT NOT NULL,
+    PRIMARY KEY (id_pedido, id_producto),
+    CONSTRAINT fk_inventario_pedido FOREIGN KEY (id_pedido) REFERENCES inventario_pedidos(id_pedido),
+    CONSTRAINT ck_inventario_cantidad CHECK (cantidad BETWEEN 1 AND 999)
+);
+--rollback DROP TABLE inventario_pedido_items; DROP TABLE inventario_pedidos;
+
+--changeset ferrefix:catalogo-014-version-inventario
+--preconditions onFail:MARK_RAN onError:HALT
+--precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'productos' AND column_name = 'version'
+-- catalogo-006 retiro esta columna. La escritura optimista del inventario la necesita nuevamente.
+ALTER TABLE productos ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+-- Se conserva la columna en rollback para no invalidar escrituras ni versiones existentes.
+--rollback SELECT 1;

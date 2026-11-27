@@ -1,5 +1,7 @@
 package ferrefix.catalogo.service;
 import java.io.IOException;
+import java.io.ByteArrayOutputStream;
+import java.util.Optional;
 import java.nio.file.*;
 import java.util.Locale;
 import java.util.Set;
@@ -15,13 +17,15 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ImagenService {
     private final Path directorio;
-    public ImagenService(@Value("${app.media.directory}") String ruta) throws IOException {
+    private final S3MediaService s3;
+    public ImagenService(@Value("${app.media.directory}") String ruta, Optional<S3MediaService> s3) throws IOException {
+        this.s3 = s3.orElse(null);
         directorio=Path.of(ruta).toAbsolutePath().normalize().resolve("productos");
-        Files.createDirectories(directorio);
+        if (this.s3 == null) Files.createDirectories(directorio);
     }
     public void validarReferencia(String url) {
         if(url==null || (!url.equals("/media/productos/sin-imagen.svg") && !url.matches("/media/productos/[a-zA-Z0-9_-]+\\.(webp|png|jpg|jpeg)"))
-            || !Files.isRegularFile(directorio.resolve(url.substring("/media/productos/".length()))))
+            || !existe(url))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Selecciona una imagen del catálogo o sube una nueva.");
     }
     public String guardar(MultipartFile archivo) {
@@ -39,6 +43,12 @@ public class ImagenService {
                 if(w<=0 || h<=0 || (long)w*h>16_000_000) throw invalida();
                 var imagen=reader.read(0);
                 String nombre=UUID.randomUUID()+".png";
+                if (s3 != null) {
+                    var bytes = new ByteArrayOutputStream();
+                    if (!ImageIO.write(imagen, "png", bytes)) throw invalida();
+                    s3.guardar("productos/" + nombre, bytes.toByteArray());
+                    return "/media/productos/" + nombre;
+                }
                 Path temporal=Files.createTempFile(directorio,"upload-",".tmp");
                 try {
                     if(!ImageIO.write(imagen,"png",temporal.toFile())) throw invalida();
@@ -49,6 +59,10 @@ public class ImagenService {
         } catch(IOException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No se pudo procesar la imagen.");
         }
+    }
+    private boolean existe(String url) {
+        return s3 != null ? s3.existe(url.substring("/media/".length()))
+            : Files.isRegularFile(directorio.resolve(url.substring("/media/productos/".length())));
     }
     private ResponseStatusException invalida() {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST,"Usa una imagen JPG, PNG o WebP de hasta 16 megapíxeles.");

@@ -39,12 +39,6 @@ public class Usuario {
     private String rut;
     @Column(length = 20)
     private String telefono;
-    @Column(length = 250)
-    private String direccion;
-    @Column(length = 120)
-    private String region;
-    @Column(length = 120)
-    private String comuna;
 
     public Usuario(String nombre, String email, String passwordHash) {
         this.nombre = nombre;
@@ -54,23 +48,24 @@ public class Usuario {
     }
 
     public void actualizarPerfil(String nombre, String segNombre, String apellidoPaterno,
-                                 String apellidoMaterno, String rut, String telefono,
-                                 String direccion, String region, String comuna) {
+                                 String apellidoMaterno, String rut, String telefono) {
         this.nombre = nombre.strip();
         this.segNombre = limpiar(segNombre);
         this.apellidoPaterno = apellidoPaterno.strip();
         this.apellidoMaterno = limpiar(apellidoMaterno);
         this.rut = rut;
         this.telefono = limpiar(telefono);
-        this.direccion = limpiar(direccion);
-        this.region = limpiar(region);
-        this.comuna = limpiar(comuna);
     }
 
     public static Usuario inicial(String nombre, String email, String passwordHash, Rol rol) {
         var usuario = new Usuario(nombre, email, passwordHash);
         usuario.rol = rol;
         return usuario;
+    }
+
+    public void cambiarPasswordAdministrador(String passwordHash) {
+        if (rol != Rol.ADMIN) throw new IllegalStateException("La cuenta indicada no es administradora.");
+        this.passwordHash = passwordHash;
     }
 
     private static String limpiar(String valor) {

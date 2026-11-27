@@ -160,3 +160,15 @@ CREATE TABLE pagos_webpay (
     INDEX idx_pago_estado_fecha (estado, fecha_creacion)
 );
 --rollback DROP TABLE pagos_webpay;
+
+--changeset ferrefix:006-inventario-pendiente
+CREATE TABLE inventario_pendiente (
+    id_pedido VARCHAR(36) NOT NULL PRIMARY KEY,
+    intentos INT NOT NULL DEFAULT 0,
+    sincronizado BOOLEAN NOT NULL DEFAULT FALSE,
+    siguiente_intento TIMESTAMP(6) NOT NULL,
+    ultimo_error VARCHAR(300),
+    CONSTRAINT fk_inventario_pendiente_pedido FOREIGN KEY (id_pedido) REFERENCES pedidos(id),
+    INDEX idx_inventario_reintento (sincronizado, siguiente_intento)
+);
+--rollback DROP TABLE inventario_pendiente;

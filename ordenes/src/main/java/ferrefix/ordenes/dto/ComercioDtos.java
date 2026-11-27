@@ -9,8 +9,9 @@ public final class ComercioDtos {
     private ComercioDtos() {}
     public record Cantidad(@Min(1) @Max(999) int cantidad) {}
     public record ItemSolicitud(@NotBlank @Size(max=36) String idProducto, @Min(1) @Max(999) int cantidad) {}
-    public record Cliente(@NotBlank @Size(max=500) String nombre, @NotBlank @Size(max=12) String rut,
-            @NotBlank @Email @Size(max=254) String email, @NotBlank @Size(max=20) String telefono,
+    // Los campos personales se conservan por compatibilidad; la identidad proviene de Auth.
+    public record Cliente(@Size(max=500) String nombre, @Size(max=12) String rut,
+            @Email @Size(max=254) String email, @Size(max=20) String telefono,
             @NotBlank @Size(max=250) String direccion, @NotBlank @Size(max=120) String region,
             @NotBlank @Size(max=120) String comuna) {}
     public record CrearPedido(@NotNull java.util.UUID idSolicitud, @NotNull @Valid Cliente cliente,

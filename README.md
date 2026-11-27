@@ -115,6 +115,7 @@ Completar las siguientes variables en `.env`:
 - `DB_PASSWORD`, `CATALOGO_DB_PASSWORD`, `ORDENES_DB_PASSWORD`, `ARRIENDOS_DB_PASSWORD`
 - `MYSQL_ROOT_PASSWORD`
 - `JWT_SECRET` (Base64 de 32 bytes aleatorios)
+- `INVENTARIO_TOKEN` (credencial interna compartida por Catálogo y Órdenes)
 - `JWT_ACCESS_TOKEN_TTL` (opcional, `8h` por defecto; vigencia del token)
 - `SEED_*` (contraseñas de las cuentas iniciales)
 
@@ -171,13 +172,7 @@ La plantilla usa `VITE_API_URL=/api/v1` y `VITE_MEDIA_URL=/media`. Vite reenvía
 
 ### 6. Comprobar los flujos
 
-Desde `ferrefix-backend`, ejecutar la comprobación HTTP de lectura, CORS y rechazo de acceso anónimo:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\comprobar-local.ps1
-```
-
-Después verificar en el navegador con las cuentas configuradas en `.env`:
+Verificar en el navegador con las cuentas configuradas en `.env`:
 
 - Catálogo de productos y máquinas, filtros y carga de imágenes.
 - Registro, login de cliente y administrador, edición de perfil y cierre de sesión.
@@ -186,7 +181,7 @@ Después verificar en el navegador con las cuentas configuradas en `.env`:
 - Inicio y retorno de pago Webpay en integración, incluyendo cancelación. Este flujo requiere conexión a Transbank.
 - El cliente no debe poder ejecutar operaciones de administrador.
 
-El script comprueba solamente los endpoints indicados; no certifica los flujos de escritura o pago. Para las pruebas del frontend, ejecutar `npm test`, `npm run build` y `npm run lint` desde `ferrefix-ui`.
+Para las pruebas del frontend, ejecutar `npm test`, `npm run build` y `npm run lint` desde `ferrefix-ui`.
 
 Para detener conservando datos: `docker compose stop`. No usar `down -v` para reiniciar: elimina los volúmenes.
 
